@@ -1,20 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D 粉色粒子圣诞树</title>
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071525}canvas{display:block;width:100%;height:100%}.label{position:fixed;left:40px;top:28%;color:#effaff;font:italic 32px Georgia,serif;text-shadow:0 0 18px #8cddff;pointer-events:none}.sub{font-size:15px;letter-spacing:.2em;margin-top:12px;opacity:.8}</style></head>
-<body><canvas id="c"></canvas><div class="label">Merry Christmas<div class="sub">DREAM IN PINK</div></div>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASCII Christmas Tree</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071525;color:#bdeaff}body{display:grid;place-items:center;font-family:Consolas,"Courier New",monospace;background:radial-gradient(circle,#17476a,#071525 70%)}.wrap{text-align:center;position:relative;z-index:2}.tree{font-size:clamp(8px,2.1vw,20px);line-height:.92;white-space:pre;color:#aee8ff;text-shadow:0 0 8px #54c8ff,0 0 22px #257bb0;animation:float 3s ease-in-out infinite}.title{font:italic clamp(22px,5vw,48px) Georgia,serif;color:#e9faff;text-shadow:0 0 18px #75d9ff;margin-bottom:18px}.sub{margin-top:18px;letter-spacing:.22em;font-size:12px;color:#b9eaff;opacity:.8}.star{color:#fff6b0;text-shadow:0 0 12px #fff0a0}.pink{color:#d8f5ff}.snow{position:fixed;inset:0;pointer-events:none;color:#e8f8ff;font-size:16px;opacity:.75}.flake{position:absolute;animation:fall linear infinite}@keyframes fall{from{transform:translateY(-10vh)}to{transform:translateY(110vh)}}@keyframes float{50%{transform:translateY(-7px)}}
+</style></head><body><div class="snow" id="snow"></div><main class="wrap"><div class="title">Merry Christmas</div><pre class="tree" id="tree"></pre><div class="sub">ASCII DREAM · 送给一起过圣诞的人</div></main>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d');let W,H,D,angle=0,tree=[],ground=[],stars=[],snow=[];
-function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);make();}
-const rnd=(a,b)=>a+Math.random()*(b-a), TAU=Math.PI*2;
-function make(){tree=[];ground=[];stars=[];snow=[];for(let i=0;i<2200;i++){let u=Math.random(),y=12*u+.2, r=(1-u)**1.05*(2.8+.9*Math.random()), a=u*TAU*9+rnd(-.25,.25);if(i>1500){r*=Math.sqrt(Math.random())} tree.push({x:Math.cos(a)*r,z:Math.sin(a)*r,y,col:Math.random()<.08?'#effcff':`rgb(${145+Math.random()*70},${205+Math.random()*50},255)`,s:rnd(.6,1.8)});}for(let i=0;i<180;i++){let r=rnd(4.5,11.4),a=Math.random()*TAU;ground.push({x:Math.cos(a)*r,z:Math.sin(a)*r,y:-.25,col:'#b6ddff',s:rnd(.4,1.2)});}for(let i=0;i<70;i++)stars.push({x:rnd(-18,18),y:rnd(3,18),z:rnd(-18,18),s:rnd(.4,1.5)});for(let i=0;i<35;i++)snow.push({x:rnd(0,W),y:rnd(0,H),r:rnd(1,3),v:rnd(.3,1.2),p:rnd(0,TAU)});}
-function project(p){let ca=Math.cos(angle),sa=Math.sin(angle),rx=p.x*ca-p.z*sa,rz=p.x*sa+p.z*ca,cp=Math.cos(-.25),sp=Math.sin(-.25),yp=p.y*cp-rz*sp,zp=p.y*sp+rz*cp+13;if(zp<.1)return null;let f=H*.63/zp;return [W/2+rx*f,H/2-(yp-6)*f,zp];}
-function star(cx,cy,r){x.save();x.translate(cx,cy);x.rotate(-Math.PI/2);x.beginPath();for(let i=0;i<10;i++){let a=i*Math.PI/5,rr=i%2?r*.42:r;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath();x.fillStyle='#effaff';x.shadowColor='#74d7ff';x.shadowBlur=35;x.fill();x.restore();}
-function draw(t){let time=t*.001;angle=(angle+.007)%TAU;x.clearRect(0,0,W,H);let g=x.createRadialGradient(W/2,H*.55,0,W/2,H*.55,Math.min(W*.65,600));g.addColorStop(0,'#b9e8ff');g.addColorStop(.4,'#4d9dcc');g.addColorStop(1,'#071525');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';x.globalAlpha=.8;x.fillStyle='#e4f8ff';for(let p of stars){let q=project(p);if(q){x.beginPath();x.arc(q[0],q[1],1.2,0,TAU);x.fill();}}for(let p of ground){let q=project(p);if(q){x.fillStyle=p.col;x.beginPath();x.arc(q[0],q[1],1,0,TAU);x.fill();}}for(let p of tree){let q=project(p);if(q){x.fillStyle=p.col;x.beginPath();x.arc(q[0],q[1],Math.max(.7,1.4*p.s),0,TAU);x.fill();}}
-  // 明显的旋转螺旋灯带：固定在树的 3D 圆锥表面
-  x.globalAlpha=.95;x.lineWidth=2.2;x.strokeStyle='#8bdcff';x.shadowColor='#57bfff';x.shadowBlur=16;x.beginPath();
-  for(let i=0;i<=260;i++){let u=i/260,y=.45+u*11.5,r=(1-u)*3.8+.12,a=u*TAU*4.8+angle*1.8,q=project({x:Math.cos(a)*r,z:Math.sin(a)*r,y});if(q)i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);}x.stroke();x.shadowBlur=0;
-  // 旋转中的底部魔法光环
-  x.globalAlpha=.5;x.strokeStyle='#b7e8ff';x.lineWidth=1.5;x.beginPath();x.ellipse(W/2,H*.82,Math.min(W*.28,240),18,angle*.3,0,TAU);x.stroke();
-  x.globalAlpha=1;star(W/2,H*.16,Math.min(34,W*.06));for(let s of snow){s.y+=s.v;if(s.y>H+10)s.y=-10;s.x+=Math.sin(time+s.p)*.25;x.fillStyle='rgba(220,247,255,.8)';x.beginPath();x.arc(s.x,s.y,s.r,0,TAU);x.fill();}x.globalCompositeOperation='source-over';requestAnimationFrame(draw)}
-addEventListener('resize',resize);resize();requestAnimationFrame(draw);
+const tree=document.querySelector('#tree'),snow=document.querySelector('#snow');let phase=0;const rows=24,chars='✦✧·+*';
+function render(){phase++;let out='                 <span class="star">★</span>\n';for(let y=0;y<rows;y++){let width=3+Math.floor(y*1.45),line=' '.repeat(rows-y+2);for(let i=0;i<width;i++){let n=(i*17+y*31+phase)%29;line+=n<4?chars[(n+y)%chars.length]:n<8?'o':n<11?'+':'·'}out+=line+'\n'}out+=' '.repeat(rows-2)+'<span class="pink">|||</span>\n'+' '.repeat(rows-2)+'<span class="pink">|||</span>';tree.innerHTML=out;setTimeout(render,170)}
+for(let i=0;i<28;i++){let f=document.createElement('span');f.className='flake';f.textContent=i%3?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=6+Math.random()*9+'s';f.style.animationDelay=-Math.random()*12+'s';f.style.fontSize=8+Math.random()*13+'px';snow.appendChild(f)}render();
 </script></body></html>
